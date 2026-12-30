@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اطلب من عطارة الوزير</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1e5cf;--card:#fbf6ea;--ink:#3f2a1a;--brand:#6b4423;--line:#c9ad87;--on:#fbf6ea;--err:#a32d16;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#21170f;--card:#2e2117;--ink:#f1e5cf;--brand:#d8b98c;--line:#6b4f36;--on:#21170f;--err:#ff9b85;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#21170f;--card:#2e2117;--ink:#f1e5cf;--brand:#d8b98c;--line:#6b4f36;--on:#21170f;--err:#ff9b85;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6}
+main{max-width:30rem;margin:auto;padding:1.5rem 1rem}
+h1{font-family:'Aref Ruqaa',serif;color:var(--brand);font-size:2.6rem;text-align:center;margin:0}
+p{text-align:center;margin:.25rem 0 1.25rem}
+form{background:var(--card);border:1px solid var(--line);border-radius:6rem 6rem 1rem 1rem;padding:3rem 1.25rem 1.25rem}
+label{display:block;font-weight:700;margin-bottom:1rem}
+input,textarea{width:100%;margin-top:.3rem;padding:.7rem;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.5rem}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:.5rem;margin-bottom:.5rem}
+#add{font:inherit;font-weight:700;color:var(--brand);background:none;border:1px dashed var(--brand);border-radius:.5rem;padding:.5rem;width:100%;margin-bottom:1rem;cursor:pointer}
+a.btn{display:block;text-align:center;text-decoration:none;background:var(--brand);color:var(--on);font-weight:700;font-size:1.15rem;padding:.8rem;border-radius:.5rem}
+#msg{color:var(--err);margin:0 0 .5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>عطارة الوزير</h1>
+<p>اكتب طلبك وابعته لنا على واتساب</p>
+<form id="f" novalidate>
+<label>الاسم<input id="n" autocomplete="name"></label>
+<label>رقم الموبايل<input id="t" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+<label>العنوان بالتفصيل<textarea id="a" rows="2" placeholder="المنطقة، الشارع، رقم العمارة، الدور"></textarea></label>
+<label>طلباتك</label>
+<div id="items"></div>
+<button type="button" id="add">+ ضيف صنف</button>
+<label>ملاحظات (اختياري)<textarea id="x" rows="2"></textarea></label>
+<div id="msg" role="alert"></div>
+<a class="btn" id="send" href="https://wa.me/201010518971" target="_blank" rel="noopener">ابعت الأوردر على واتساب</a>
+</form>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function addRow(){
+  const d=document.createElement('div');d.className='row';
+  d.innerHTML='<input class="item" aria-label="الصنف" placeholder="الصنف (كمون)"><input class="qty" aria-label="الكمية" placeholder="الكمية">';
+  $('items').append(d);
+}
+addRow();addRow();
+$('add').addEventListener('click',addRow);
+$('send').addEventListener('click',e=>{
+  const [n,t,a,x]=['n','t','a','x'].map(i=>$(i).value.trim());
+  const rows=[...document.querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim())).filter(r=>r[0]||r[1]);
+  const phone=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'');
+  let err='';
+  if(!n||!t||!a||!rows.length) err='اكتب الاسم والموبايل والعنوان وصنف واحد على الأقل.';
+  else if(rows.some(r=>!r[0]||!r[1])) err='اكتب اسم الصنف وكميته في كل سطر.';
+  else if(!/^(\+?2)?01[0125]\d{8}$/.test(phone)) err='اكتب رقم موبايل صحيح من 11 رقم.';
+  $('msg').textContent=err;
+  if(err){e.preventDefault();return;}
+  const line='━━━━━━━━━━━━';
+  const list=rows.map((r,i)=>`${i+1}. ${r[0]}  ⬅️  *${r[1]}*`).join('\n');
+  const text=`🌿 *أوردر جديد - عطارة الوزير*\n${line}\n👤 *الاسم:* ${n}\n📞 *الموبايل:* ${phone}\n📍 *العنوان:* ${a}\n${line}\n🛒 *الطلبات:*\n${list}`+(x?`\n${line}\n📝 *ملاحظات:* ${x}`:'');
+  $('send').href='https://wa.me/201010518971?text='+encodeURIComponent(text);
+});
+$('f').addEventListener('submit',e=>e.preventDefault());
+</script>
+</body>
+</html>
